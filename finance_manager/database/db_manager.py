@@ -3,11 +3,15 @@ import logging
 from typing import Optional
 from contextlib import contextmanager
 
+import os
+
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-DB_NAME = "finance_manager.db"
+# Use absolute path for DB to avoid CWD issues
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_NAME = os.path.join(BASE_DIR, "finance_manager.db")
 
 class DatabaseManager:
     """
