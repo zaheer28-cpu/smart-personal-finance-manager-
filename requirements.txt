@@ -1,0 +1,9 @@
+pandas
+matplotlib
+pytest
+rich
+bcrypt
+streamlit
+plotly
+streamlit-extras
+openpyxl
