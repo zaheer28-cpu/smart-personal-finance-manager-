@@ -28,7 +28,84 @@ services = get_services()
 
 st.set_page_config(page_title="Personal Finance Manager", page_icon="💰", layout="wide")
 
+def load_css():
+    st.markdown("""
+        <style>
+        /* Import Google Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        html, body, [class*="css"] {
+            font-family: 'Inter', sans-serif;
+            color: #333;
+        }
+        
+        /* Main Header Styling */
+        .main-header {
+            background: linear-gradient(90deg, #1E3A8A 0%, #3B82F6 100%);
+            padding: 2rem;
+            border-radius: 0 0 15px 15px;
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .main-header h1 {
+            color: white !important;
+            font-weight: 700;
+            margin: 0;
+            font-size: 2.5rem;
+        }
+        
+        /* Card Styling for Metrics and Forms */
+        .stMetric {
+            background-color: #ffffff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+        }
+        
+        /* Footer Styling */
+        .footer {
+            position: fixed;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            background-color: #1F2937;
+            color: #9CA3AF;
+            text-align: center;
+            padding: 12px;
+            font-size: 0.9rem;
+            z-index: 100;
+            border-top: 3px solid #3B82F6;
+        }
+        
+        /* Button Styling */
+        .stButton button {
+            background-color: #1E3A8A;
+            color: white;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            border: none;
+            transition: all 0.2s;
+        }
+        .stButton button:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
 def main():
+    load_css()
+    
+    # Header with Custom Class
+    st.markdown("""
+        <div class="main-header">
+            <h1>AM Infra and Electricals</h1>
+        </div>
+    """, unsafe_allow_html=True)
+    
     if 'user' not in st.session_state:
         st.session_state.user = None
 
@@ -37,8 +114,18 @@ def main():
     else:
         show_dashboard()
 
+    # Footer with Custom Class
+    st.markdown(
+        """
+        <div class="footer">
+            <p>License: <strong>AMINFRA2026</strong> | &copy; 2026 AM Infra and Electricals</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
 def show_login_page():
-    st.title("💰 Smart Personal Finance Manager")
+    st.subheader("Login / Register")
     
     tab1, tab2 = st.tabs(["Login", "Register"])
     
@@ -162,7 +249,19 @@ def render_history(user_id):
     if not transactions:
         st.info("No transactions found.")
         return
-        
+
+    # Calculate Totals for the History View
+    total_income = sum(t.amount for t in transactions if t.type == 'income')
+    total_expense = sum(t.amount for t in transactions if t.type == 'expense')
+    net_balance = total_income - total_expense
+
+    st.subheader("Summary of History")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Total Income", f"₹{total_income:.2f}")
+    c2.metric("Total Expenses", f"₹{total_expense:.2f}")
+    c3.metric("Net Balance", f"₹{net_balance:.2f}")
+    st.divider()
+
     for t in transactions:
         with st.expander(f"{t.date} | {t.category} | ₹{t.amount:.2f} ({t.type})"):
             st.write(f"**Description:** {t.description}")
