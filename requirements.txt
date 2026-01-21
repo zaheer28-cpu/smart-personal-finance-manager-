@@ -3,7 +3,8 @@ matplotlib
 pytest
 rich
 bcrypt
-streamlit
+streamlit>=1.30
+altair>=5
 plotly
 streamlit-extras
 openpyxl
