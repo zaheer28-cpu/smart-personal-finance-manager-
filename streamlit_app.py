@@ -1,12 +1,31 @@
 import streamlit as st
 import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
 import sys
 import os
 from datetime import date, datetime, timedelta
-from streamlit_extras.colored_header import colored_header
-from streamlit_extras.metric_cards import style_metric_cards
+
+# Import visualization libraries with error handling
+try:
+    import plotly.express as px
+    import plotly.graph_objects as go
+    PLOTLY_AVAILABLE = True
+except ImportError:
+    PLOTLY_AVAILABLE = False
+    st.error("Plotly is required for charts. Please install it: pip install plotly")
+
+try:
+    from streamlit_extras.colored_header import colored_header
+    from streamlit_extras.metric_cards import style_metric_cards
+    STREAMLIT_EXTRAS_AVAILABLE = True
+except ImportError:
+    STREAMLIT_EXTRAS_AVAILABLE = False
+    # Define fallback functions
+    def colored_header(label, description, color_name):
+        st.header(label)
+        st.write(description)
+    
+    def style_metric_cards(**kwargs):
+        pass
 
 # Import from finance_manager package
 from finance_manager.database.db_manager import DatabaseManager
@@ -662,24 +681,28 @@ def render_dashboard(user_id):
         if breakdown:
             df = pd.DataFrame(list(breakdown.items()), columns=['Category', 'Amount'])
             
-            # Interactive Plotly Bar Chart
-            fig = px.bar(
-                df,
-                x='Category',
-                y='Amount',
-                color='Amount',
-                color_continuous_scale='Viridis',
-                title='Expenses by Category',
-                labels={'Amount': 'Amount (₹)'},
-                height=400
-            )
-            fig.update_layout(
-                plot_bgcolor='rgba(0,0,0,0)',
-                paper_bgcolor='rgba(0,0,0,0)',
-                font=dict(family="Poppins, sans-serif"),
-                showlegend=False
-            )
-            st.plotly_chart(fig, use_container_width=True)
+            if PLOTLY_AVAILABLE:
+                # Interactive Plotly Bar Chart
+                fig = px.bar(
+                    df,
+                    x='Category',
+                    y='Amount',
+                    color='Amount',
+                    color_continuous_scale='Viridis',
+                    title='Expenses by Category',
+                    labels={'Amount': 'Amount (₹)'},
+                    height=400
+                )
+                fig.update_layout(
+                    plot_bgcolor='rgba(0,0,0,0)',
+                    paper_bgcolor='rgba(0,0,0,0)',
+                    font=dict(family="Poppins, sans-serif"),
+                    showlegend=False
+                )
+                st.plotly_chart(fig, use_container_width=True)
+            else:
+                # Fallback to Streamlit's built-in bar chart
+                st.bar_chart(df.set_index('Category'))
         else:
             st.info("📊 No expense data available yet")
     
@@ -687,21 +710,25 @@ def render_dashboard(user_id):
         st.markdown("### 🥧 Category Distribution")
         
         if breakdown:
-            # Interactive Pie Chart
-            fig = px.pie(
-                df,
-                values='Amount',
-                names='Category',
-                hole=0.4,
-                color_discrete_sequence=px.colors.qualitative.Set3
-            )
-            fig.update_traces(textposition='inside', textinfo='percent+label')
-            fig.update_layout(
-                height=400,
-                showlegend=False,
-                font=dict(family="Poppins, sans-serif")
-            )
-            st.plotly_chart(fig, use_container_width=True)
+            if PLOTLY_AVAILABLE:
+                # Interactive Pie Chart
+                fig = px.pie(
+                    df,
+                    values='Amount',
+                    names='Category',
+                    hole=0.4,
+                    color_discrete_sequence=px.colors.qualitative.Set3
+                )
+                fig.update_traces(textposition='inside', textinfo='percent+label')
+                fig.update_layout(
+                    height=400,
+                    showlegend=False,
+                    font=dict(family="Poppins, sans-serif")
+                )
+                st.plotly_chart(fig, use_container_width=True)
+            else:
+                # Fallback to simple table display
+                st.dataframe(df, use_container_width=True)
         else:
             st.info("🥧 Add expenses to see distribution")
 
